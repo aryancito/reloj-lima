@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reloj Lima</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: Segoe UI, Arial, sans-serif;
+        }
+
+        .contenedor {
+            background: transparent;
+            padding: 8px 15px;
+            border-radius: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .flip-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .flip {
+            background: rgba(255,255,255,0.15);
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 800;
+            width: 26px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            box-shadow: inset 0 -2px 4px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .flip span {
+            display: block;
+            transform-origin: center top;
+        }
+
+        .flip.animate span {
+            animation: flipAnim 0.35s cubic-bezier(.4,0,.2,1);
+        }
+
+        @keyframes flipAnim {
+            0%   { transform: rotateX(0deg); }
+            50%  { transform: rotateX(-90deg); }
+            100% { transform: rotateX(0deg); }
+        }
+
+        .separator {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 1px;
+        }
+
+        #fecha {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor">
+
+        <div class="flip-container">
+            <div class="flip" id="h1"><span>0</span></div>
+            <div class="flip" id="h2"><span>0</span></div>
+            <div class="separator">:</div>
+            <div class="flip" id="m1"><span>0</span></div>
+            <div class="flip" id="m2"><span>0</span></div>
+            <div class="separator">:</div>
+            <div class="flip" id="s1"><span>0</span></div>
+            <div class="flip" id="s2"><span>0</span></div>
+        </div>
+
+        <div id="fecha"></div>
+
+    </div>
+
+    <script>
+        function actualizar() {
+            var now = new Date();
+
+            var partes = new Intl.DateTimeFormat('es-PE', {
+                timeZone: 'America/Lima',
+                hour:     '2-digit',
+                minute:   '2-digit',
+                second:   '2-digit',
+                hour12:   false
+            }).formatToParts(now);
+
+            var h = partes.find(p => p.type === 'hour').value;
+            var m = partes.find(p => p.type === 'minute').value;
+            var s = partes.find(p => p.type === 'second').value;
+
+            var tiempo = (h + m + s).split('');
+            var ids    = ['h1','h2','m1','m2','s1','s2'];
+
+            ids.forEach(function(id, i) {
+                var el = document.getElementById(id);
+                if (el.innerText !== tiempo[i]) {
+                    el.classList.remove('animate');
+                    void el.offsetWidth;
+                    el.innerHTML = '<span>' + tiempo[i] + '</span>';
+                    el.classList.add('animate');
+                }
+            });
+
+            document.getElementById('fecha').innerHTML =
+                now.toLocaleDateString('es-PE', {
+                    timeZone: 'America/Lima',
+                    weekday:  'long',
+                    day:      'numeric',
+                    month:    'long',
+                    year:     'numeric'
+                });
+        }
+
+        function iniciar() {
+            actualizar();
+            var now = new Date();
+            var ms  = 1000 - now.getMilliseconds();
+            setTimeout(function() {
+                actualizar();
+                setInterval(actualizar, 1000);
+            }, ms);
+        }
+
+        iniciar();
+    </script>
+
+</body>
+</html>
